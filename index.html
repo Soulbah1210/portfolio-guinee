@@ -89,11 +89,17 @@
       --theme-name: "Architecte Minimal";
     }
 
+    html, body {
+      overflow-x: clip;
+      max-width: 100%;
+    }
+
     body {
       background-color: var(--bg);
       color: var(--text);
       font-family: 'Inter', sans-serif;
       transition: background-color 0.3s ease, color 0.3s ease;
+      -webkit-tap-highlight-color: transparent;
     }
 
     .font-mono { font-family: 'JetBrains Mono', monospace; }
@@ -107,7 +113,7 @@
     /* Watermark de fond */
     .watermark-text {
       font-family: 'Space Grotesk', sans-serif;
-      font-size: clamp(4rem, 14vw, 11rem);
+      font-size: clamp(2.75rem, 13vw, 10.5rem);
       font-weight: 900;
       color: rgba(var(--accent-rgb), 0.035);
       user-select: none;
@@ -130,8 +136,35 @@
     .border-theme { border-color: var(--border); }
     .bg-theme-surface { background-color: var(--surface); }
     .bg-theme-muted { background-color: var(--surface-muted); }
+    .text-theme { color: var(--text); }
+    .text-theme-soft { color: var(--text); opacity: 0.88; }
     .text-theme-accent { color: var(--accent); }
     .text-theme-muted { color: var(--text-muted); }
+    .hover\:text-theme:hover { color: var(--text); }
+
+    /* Indicateur actif navigation desktop */
+    .nav-link {
+      position: relative;
+      padding-bottom: 2px;
+    }
+    .nav-link-active {
+      color: var(--accent) !important;
+    }
+    .nav-link-active::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -4px;
+      height: 2px;
+      border-radius: 9999px;
+      background: var(--accent);
+    }
+
+    /* Safe area pour barre mobile iOS/Android */
+    .pb-safe {
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
 
     /* Kickers de section // 01 */
     .kicker-tag {
@@ -156,7 +189,7 @@
         padding: 0 !important;
         margin: 0 !important;
       }
-      .no-print, header, footer, section, #project-modal, #tech-modal, .noise-layer {
+      .no-print, header, footer, section, #project-modal, #tech-modal, .noise-layer, #mobile-dock, #back-to-top, #scroll-progress {
         display: none !important;
       }
       #cv-modal {
@@ -191,17 +224,20 @@
     }
   </style>
 </head>
-<body class="selection:bg-blue-500/30 selection:text-blue-200 overflow-x-hidden antialiased">
+<body class="selection:bg-blue-500/30 selection:text-blue-200 antialiased">
+
+  <!-- Barre de progression de lecture -->
+  <div id="scroll-progress" class="no-print fixed top-0 left-0 h-[2.5px] z-50 transition-all duration-150" style="width: 0%; background: var(--accent);"></div>
 
   <!-- Grain de texture discret haut de gamme -->
   <div class="pointer-events-none fixed inset-0 z-40 noise-layer opacity-60"></div>
 
   <!-- Ambient light glow -->
-  <div class="pointer-events-none fixed -top-40 -left-40 w-96 h-96 rounded-full blur-[140px] opacity-20 -z-10" style="background: var(--accent);"></div>
-  <div class="pointer-events-none fixed bottom-0 right-0 w-[30rem] h-[30rem] rounded-full blur-[160px] opacity-15 -z-10" style="background: var(--accent);"></div>
+  <div class="pointer-events-none fixed -top-40 -left-40 w-72 sm:w-96 h-72 sm:h-96 rounded-full blur-[140px] opacity-20 -z-10" style="background: var(--accent);"></div>
+  <div class="pointer-events-none fixed bottom-0 right-0 w-72 sm:w-[30rem] h-72 sm:h-[30rem] rounded-full blur-[160px] opacity-15 -z-10" style="background: var(--accent);"></div>
 
   <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-24 opacity-0 transition-all duration-300 card-theme px-5 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3">
+  <div id="toast" class="fixed bottom-20 md:bottom-6 right-4 left-4 md:left-auto md:max-w-sm z-50 transform translate-y-24 opacity-0 transition-all duration-300 card-theme px-5 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3">
     <i data-lucide="check-circle-2" class="w-5 h-5 text-theme-accent"></i>
     <span id="toast-message" class="text-xs font-mono font-bold">Copié dans le presse-papier !</span>
   </div>
@@ -209,7 +245,7 @@
   <!-- ========================================================
        NAVBAR AVEC SÉLECTEUR DE THEMES & PRESETS
        ======================================================== -->
-  <header class="no-print sticky top-0 z-40 backdrop-blur-md bg-opacity-85 border-b border-theme transition-colors duration-300" style="background-color: rgba(var(--accent-rgb), 0.03);">
+  <header class="no-print sticky top-0 z-40 backdrop-blur-xl border-b border-theme transition-colors duration-300" style="background-color: color-mix(in srgb, var(--bg) 88%, transparent);">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
       
       <!-- Logo & Identité -->
@@ -228,14 +264,14 @@
       </a>
 
       <!-- Navigation Desktop -->
-      <nav class="hidden lg:flex items-center gap-6">
-        <a href="#profil" class="text-xs font-mono font-medium hover:text-theme-accent transition-colors">Profil</a>
-        <a href="#piliers" class="text-xs font-mono font-medium hover:text-theme-accent transition-colors">Piliers</a>
-        <a href="#projets" class="text-xs font-mono font-medium hover:text-theme-accent transition-colors">Projets</a>
-        <a href="#realisations" class="text-xs font-mono font-medium hover:text-theme-accent transition-colors">Réalisations</a>
-        <a href="#competences" class="text-xs font-mono font-medium hover:text-theme-accent transition-colors">Compétences</a>
-        <a href="#parcours" class="text-xs font-mono font-medium hover:text-theme-accent transition-colors">Parcours</a>
-        <a href="#contact" class="text-xs font-mono font-medium hover:text-theme-accent transition-colors">Contact</a>
+      <nav aria-label="Navigation principale" class="hidden lg:flex items-center gap-6">
+        <a href="#profil" data-section="profil" class="nav-link text-xs font-mono font-medium hover:text-theme-accent transition-colors">Profil</a>
+        <a href="#piliers" data-section="piliers" class="nav-link text-xs font-mono font-medium hover:text-theme-accent transition-colors">Piliers</a>
+        <a href="#projets" data-section="projets" class="nav-link text-xs font-mono font-medium hover:text-theme-accent transition-colors">Projets</a>
+        <a href="#realisations" data-section="realisations" class="nav-link text-xs font-mono font-medium hover:text-theme-accent transition-colors">Réalisations</a>
+        <a href="#competences" data-section="competences" class="nav-link text-xs font-mono font-medium hover:text-theme-accent transition-colors">Compétences</a>
+        <a href="#parcours" data-section="parcours" class="nav-link text-xs font-mono font-medium hover:text-theme-accent transition-colors">Parcours</a>
+        <a href="#contact" data-section="contact" class="nav-link text-xs font-mono font-medium hover:text-theme-accent transition-colors">Contact</a>
       </nav>
 
       <!-- Actions & Theme Selector -->
@@ -307,16 +343,16 @@
     </div>
 
     <!-- Mobile Drawer Menu -->
-    <div id="mobile-menu" class="hidden lg:hidden px-4 pt-2 pb-5 border-b border-theme bg-theme-surface/95 backdrop-blur-xl">
-      <div class="flex flex-col gap-3">
-        <a href="#profil" onclick="document.getElementById('mobile-menu').classList.add('hidden')" class="px-3 py-2 rounded-xl text-sm font-mono hover:bg-theme-muted">Profil</a>
-        <a href="#piliers" onclick="document.getElementById('mobile-menu').classList.add('hidden')" class="px-3 py-2 rounded-xl text-sm font-mono hover:bg-theme-muted">Piliers Stratégiques</a>
-        <a href="#projets" onclick="document.getElementById('mobile-menu').classList.add('hidden')" class="px-3 py-2 rounded-xl text-sm font-mono hover:bg-theme-muted">Programmes & Projets</a>
-        <a href="#realisations" onclick="document.getElementById('mobile-menu').classList.add('hidden')" class="px-3 py-2 rounded-xl text-sm font-mono hover:bg-theme-muted">Résultats Quantifiés</a>
-        <a href="#competences" onclick="document.getElementById('mobile-menu').classList.add('hidden')" class="px-3 py-2 rounded-xl text-sm font-mono hover:bg-theme-muted">Compétences & Radar</a>
-        <a href="#parcours" onclick="document.getElementById('mobile-menu').classList.add('hidden')" class="px-3 py-2 rounded-xl text-sm font-mono hover:bg-theme-muted">Parcours Professionnel</a>
-        <a href="#contact" onclick="document.getElementById('mobile-menu').classList.add('hidden')" class="px-3 py-2 rounded-xl text-sm font-mono hover:bg-theme-muted">Contact & Échange</a>
-        <button onclick="openCvModal(); document.getElementById('mobile-menu').classList.add('hidden');" class="mt-2 w-full py-2.5 rounded-xl font-mono text-xs font-bold flex items-center justify-center gap-2" style="background: var(--accent); color: var(--bg);">
+    <div id="mobile-menu" class="hidden lg:hidden px-4 pt-3 pb-5 border-b border-theme bg-theme-surface/95 backdrop-blur-xl max-h-[82vh] overflow-y-auto">
+      <div class="flex flex-col gap-1.5">
+        <a href="#profil" onclick="closeMobileMenu()" class="px-3.5 py-2.5 min-h-[44px] flex items-center justify-between rounded-xl text-sm font-mono hover:bg-theme-muted"><span>// 01 · Profil Exécutif</span><i data-lucide="chevron-right" class="w-4 h-4 text-theme-accent"></i></a>
+        <a href="#piliers" onclick="closeMobileMenu()" class="px-3.5 py-2.5 min-h-[44px] flex items-center justify-between rounded-xl text-sm font-mono hover:bg-theme-muted"><span>// 02 · Piliers Stratégiques</span><i data-lucide="chevron-right" class="w-4 h-4 text-theme-accent"></i></a>
+        <a href="#projets" onclick="closeMobileMenu()" class="px-3.5 py-2.5 min-h-[44px] flex items-center justify-between rounded-xl text-sm font-mono hover:bg-theme-muted"><span>// 03 · Programmes & Projets</span><i data-lucide="chevron-right" class="w-4 h-4 text-theme-accent"></i></a>
+        <a href="#realisations" onclick="closeMobileMenu()" class="px-3.5 py-2.5 min-h-[44px] flex items-center justify-between rounded-xl text-sm font-mono hover:bg-theme-muted"><span>// 04 · Résultats Quantifiés</span><i data-lucide="chevron-right" class="w-4 h-4 text-theme-accent"></i></a>
+        <a href="#competences" onclick="closeMobileMenu()" class="px-3.5 py-2.5 min-h-[44px] flex items-center justify-between rounded-xl text-sm font-mono hover:bg-theme-muted"><span>// 05 · Compétences & Radar</span><i data-lucide="chevron-right" class="w-4 h-4 text-theme-accent"></i></a>
+        <a href="#parcours" onclick="closeMobileMenu()" class="px-3.5 py-2.5 min-h-[44px] flex items-center justify-between rounded-xl text-sm font-mono hover:bg-theme-muted"><span>// 06 · Parcours & Diplômes</span><i data-lucide="chevron-right" class="w-4 h-4 text-theme-accent"></i></a>
+        <a href="#contact" onclick="closeMobileMenu()" class="px-3.5 py-2.5 min-h-[44px] flex items-center justify-between rounded-xl text-sm font-mono hover:bg-theme-muted"><span>// 07 · Contact & Échange</span><i data-lucide="chevron-right" class="w-4 h-4 text-theme-accent"></i></a>
+        <button onclick="openCvModal(); closeMobileMenu();" class="mt-2 w-full py-3 min-h-[46px] rounded-xl font-mono text-xs font-bold flex items-center justify-center gap-2 shadow-md" style="background: var(--accent); color: var(--bg);">
           <i data-lucide="file-text" class="w-4 h-4"></i>
           <span>Consulter le CV (Format A4)</span>
         </button>
@@ -327,35 +363,35 @@
   <!-- ========================================================
        SECTION 1 : HERO & PROFIL EXÉCUTIF
        ======================================================== -->
-  <section id="profil" class="relative pt-12 pb-20 sm:pt-16 sm:pb-28 overflow-hidden">
+  <section id="profil" class="relative pt-7 pb-14 sm:pt-12 sm:pb-20 lg:pt-14 lg:pb-24 overflow-x-clip">
     <!-- Watermark text -->
-    <div class="watermark-text absolute -top-8 right-0 select-none">
+    <div class="watermark-text absolute -top-4 sm:-top-8 right-0 select-none">
       GOUVERNANCE
     </div>
 
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
       
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
         
         <!-- Left Column: Executive Bio & Headline -->
-        <div class="lg:col-span-7 space-y-6">
+        <div class="lg:col-span-7 space-y-5 sm:space-y-6 min-w-0">
           
-          <div class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full card-theme border border-theme shadow-sm">
+          <div class="inline-flex items-center gap-2.5 px-3.5 sm:px-4 py-2 rounded-2xl sm:rounded-full card-theme border border-theme shadow-sm max-w-full">
             <span class="w-2.5 h-2.5 rounded-full animate-ping shrink-0" style="background: var(--accent);"></span>
-            <span class="font-mono text-sm sm:text-base font-extrabold tracking-wider uppercase text-theme-accent">// 01 · GOUVERNANCE PUBLIQUE &amp; PILOTAGE DE PORTEFEUILLES</span>
+            <span class="font-mono text-[13px] sm:text-base font-extrabold tracking-wide sm:tracking-wider uppercase text-theme-accent leading-snug">// 01 · GOUVERNANCE PUBLIQUE &amp; PILOTAGE DE PORTEFEUILLES</span>
           </div>
 
-          <h1 class="text-3xl sm:text-5xl font-black font-title tracking-tight leading-tight">
+          <h1 class="text-2xl sm:text-4xl lg:text-[2.75rem] xl:text-5xl font-black font-title tracking-tight leading-[1.15]">
             Au Carrefour de la Décision d'État et de la Technologie
           </h1>
 
-          <div class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full card-theme text-sm sm:text-base font-mono font-extrabold tracking-wider uppercase shadow-md text-theme-accent" style="border-color: rgba(var(--accent-rgb), 0.4); background: rgba(var(--accent-rgb), 0.08);">
+          <div class="inline-flex items-center gap-2.5 px-3.5 sm:px-4 py-2 rounded-2xl sm:rounded-full card-theme text-[13px] sm:text-base font-mono font-extrabold tracking-wide sm:tracking-wider uppercase shadow-md text-theme-accent max-w-full" style="border-color: rgba(var(--accent-rgb), 0.4); background: rgba(var(--accent-rgb), 0.08);">
             <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse ring-4 ring-emerald-500/20 shrink-0"></span>
-            <span>IA APPLIQUÉE &amp; GOUVERNANCE DE PROJETS</span>
+            <span class="leading-snug">IA APPLIQUÉE &amp; GOUVERNANCE DE PROJETS</span>
           </div>
 
           <p class="text-base sm:text-lg text-theme-muted leading-relaxed">
-            <strong class="text-white font-semibold">Souleymane Alpha BAH</strong> — Dirigeant au service de la transformation de l’État. Ancien Inspecteur général du ministère des Infrastructures et des Transports, ayant dirigé des portefeuilles de réformes institutionnelles et l’inspection des services publics. Aujourd’hui, met la Business Intelligence et l’IA responsable au service de la décision publique.
+            <strong class="text-theme font-semibold">Souleymane Alpha BAH</strong> — Dirigeant au service de la transformation de l’État. Ancien Inspecteur général du ministère des Infrastructures et des Transports, ayant dirigé des portefeuilles de réformes institutionnelles et l’inspection des services publics. Aujourd’hui, met la Business Intelligence et l’IA responsable au service de la décision publique.
           </p>
 
           <!-- Badges d'autorité -->
@@ -379,17 +415,17 @@
           </div>
 
           <!-- CTAs -->
-          <div class="flex flex-wrap items-center gap-3.5 pt-4">
-            <a href="#contact" class="px-6 py-3 rounded-2xl font-mono text-xs font-bold transition-all shadow-xl flex items-center gap-2 hover:scale-105" style="background: var(--accent); color: var(--bg);">
-              <i data-lucide="send" class="w-4 h-4"></i>
+          <div class="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-3 pt-2 sm:pt-4">
+            <a href="#contact" class="w-full sm:w-auto px-6 py-3.5 sm:py-3 min-h-[46px] rounded-2xl font-mono text-xs font-bold transition-all shadow-xl flex items-center justify-center gap-2 hover:scale-[1.02]" style="background: var(--accent); color: var(--bg);">
+              <i data-lucide="send" class="w-4 h-4 shrink-0"></i>
               <span>Initier un échange stratégique</span>
             </a>
-            <button onclick="openCvModal()" class="px-6 py-3 rounded-2xl card-theme border border-theme font-mono text-xs font-bold hover:border-theme-hover transition-all flex items-center gap-2">
-              <i data-lucide="file-check" class="w-4 h-4 text-theme-accent"></i>
+            <button onclick="openCvModal()" class="w-full sm:w-auto px-6 py-3.5 sm:py-3 min-h-[46px] rounded-2xl card-theme border border-theme font-mono text-xs font-bold hover:border-theme-hover transition-all flex items-center justify-center gap-2">
+              <i data-lucide="file-check" class="w-4 h-4 text-theme-accent shrink-0"></i>
               <span>Consulter le CV (A4 Recruteur)</span>
             </button>
-            <a href="#projets" class="px-5 py-3 rounded-2xl card-theme border border-theme text-theme-muted hover:text-white font-mono text-xs font-medium transition-all flex items-center gap-2">
-              <i data-lucide="compass" class="w-4 h-4"></i>
+            <a href="#projets" class="w-full sm:w-auto px-5 py-3.5 sm:py-3 min-h-[46px] rounded-2xl card-theme border border-theme text-theme-muted hover:text-theme font-mono text-xs font-medium transition-all flex items-center justify-center gap-2">
+              <i data-lucide="compass" class="w-4 h-4 shrink-0"></i>
               <span>Explorer les projets</span>
             </a>
           </div>
@@ -417,9 +453,9 @@
         </div>
 
         <!-- Right Column: Direct CV Executive Card with Tabs under Portrait -->
-        <div class="lg:col-span-5 space-y-4">
+        <div class="lg:col-span-5 space-y-4 min-w-0">
           
-          <div id="direct-cv-card" class="card-theme rounded-3xl p-6 border border-theme shadow-2xl relative overflow-hidden">
+          <div id="direct-cv-card" class="card-theme rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-theme shadow-2xl relative overflow-hidden">
             
             <!-- Profil Top -->
             <div class="border-b border-theme/40 pb-4 space-y-3">
@@ -429,7 +465,7 @@
               </div>
               <div class="space-y-1">
                 <div class="flex items-center gap-2">
-                  <h3 class="font-title font-bold text-lg text-white">Souleymane Alpha BAH</h3>
+                  <h3 class="font-title font-bold text-lg text-theme">Souleymane Alpha BAH</h3>
                   <i data-lucide="badge-check" class="w-4 h-4 text-theme-accent"></i>
                 </div>
                 <p class="text-xs text-theme-accent font-mono font-medium">Gouvernance, Portefeuilles, IA & BI</p>
@@ -438,31 +474,31 @@
               </div>
 
               <!-- Contact direct sous la photo -->
-              <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-1 text-[11px] font-mono">
-                <a href="https://wa.me/224623363680" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-theme-muted hover:text-theme-accent transition-colors">
+              <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-x-4 gap-y-2 pt-1 text-[11px] font-mono">
+                <a href="https://wa.me/224623363680" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-theme-muted hover:text-theme-accent transition-colors min-w-0">
                   <i data-lucide="message-circle" class="w-3.5 h-3.5 text-emerald-400 shrink-0"></i>
-                  <span><strong class="text-white">WhatsApp :</strong> +224623363680</span>
+                  <span class="truncate"><strong class="text-theme">WhatsApp :</strong> +224623363680</span>
                 </a>
-                <a href="mailto:bahsouleymanea@gmail.com" class="inline-flex items-center gap-1.5 text-theme-muted hover:text-theme-accent transition-colors">
+                <a href="mailto:bahsouleymanea@gmail.com" class="inline-flex items-center gap-1.5 text-theme-muted hover:text-theme-accent transition-colors min-w-0">
                   <i data-lucide="mail" class="w-3.5 h-3.5 text-theme-accent shrink-0"></i>
-                  <span><strong class="text-white">Courriel :</strong> bahsouleymanea@gmail.com</span>
+                  <span class="break-all sm:break-normal"><strong class="text-theme">Courriel :</strong> bahsouleymanea@gmail.com</span>
                 </a>
               </div>
             </div>
 
             <!-- Onglets CV -->
             <div class="pt-4 space-y-4">
-              <div class="flex rounded-xl bg-theme-muted/50 p-1 border border-theme/40 gap-1 text-[11px] font-mono">
-                <button id="cv-tab-summary" onclick="switchCvTab('summary')" class="flex-1 py-1.5 rounded-lg font-bold text-center transition-all" style="background: var(--accent); color: var(--bg);">
+              <div class="grid grid-cols-2 sm:flex rounded-xl bg-theme-muted/50 p-1 border border-theme/40 gap-1 text-[11px] font-mono">
+                <button id="cv-tab-summary" onclick="switchCvTab('summary')" class="sm:flex-1 py-2 sm:py-1.5 px-2 rounded-lg font-bold text-center transition-all" style="background: var(--accent); color: var(--bg);">
                   Synthèse
                 </button>
-                <button id="cv-tab-exp" onclick="switchCvTab('exp')" class="flex-1 py-1.5 rounded-lg text-theme-muted text-center hover:text-white transition-all">
+                <button id="cv-tab-exp" onclick="switchCvTab('exp')" class="sm:flex-1 py-2 sm:py-1.5 px-2 rounded-lg text-theme-muted text-center hover:text-theme transition-all">
                   Mandats
                 </button>
-                <button id="cv-tab-edu" onclick="switchCvTab('edu')" class="flex-1 py-1.5 rounded-lg text-theme-muted text-center hover:text-white transition-all">
+                <button id="cv-tab-edu" onclick="switchCvTab('edu')" class="sm:flex-1 py-2 sm:py-1.5 px-2 rounded-lg text-theme-muted text-center hover:text-theme transition-all">
                   Diplômes
                 </button>
-                <button id="cv-tab-cert" onclick="switchCvTab('cert')" class="flex-1 py-1.5 rounded-lg text-theme-muted text-center hover:text-white transition-all">
+                <button id="cv-tab-cert" onclick="switchCvTab('cert')" class="sm:flex-1 py-2 sm:py-1.5 px-2 rounded-lg text-theme-muted text-center hover:text-theme transition-all">
                   Gouvernance
                 </button>
               </div>
@@ -472,12 +508,12 @@
               <!-- Panneau Synthèse -->
               <div id="cv-pane-summary" class="space-y-3 text-xs leading-relaxed text-theme-muted">
                 <p>
-                  Dirigeant et conseiller stratégique d'exception au profil hybride rare combinant <strong class="text-white">informatique, économie appliquée, finances publiques et intelligence d'affaires</strong>.
+                  Dirigeant et conseiller stratégique d'exception au profil hybride rare combinant <strong class="text-theme">informatique, économie appliquée, finances publiques et intelligence d'affaires</strong>.
                 </p>
                 <div class="space-y-2 pt-1 font-mono text-[11px]">
                   <div class="flex items-center justify-between border-b border-theme/30 pb-1">
                     <span>Expertise :</span>
-                    <span class="text-white font-semibold">Direction de Portefeuilles & PMO</span>
+                    <span class="text-theme font-semibold">Direction de Portefeuilles & PMO</span>
                   </div>
                   <div class="flex items-center justify-between border-b border-theme/30 pb-1">
                     <span>Mandats d'État :</span>
@@ -485,11 +521,11 @@
                   </div>
                   <div class="flex items-center justify-between border-b border-theme/30 pb-1">
                     <span>Spécialisation :</span>
-                    <span class="text-white font-semibold">Gouvernance IA & Power BI</span>
+                    <span class="text-theme font-semibold">Gouvernance IA & Power BI</span>
                   </div>
                   <div class="flex items-center justify-between">
                     <span>Diplômes Supérieurs :</span>
-                    <span class="text-white font-semibold">DESS IA, Big Data, Maîtrise Éco</span>
+                    <span class="text-theme font-semibold">DESS IA, Big Data, Maîtrise Éco</span>
                   </div>
                 </div>
               </div>
@@ -497,19 +533,19 @@
               <!-- Panneau Expérience / Mandats -->
               <div id="cv-pane-exp" class="hidden space-y-2.5 text-xs">
                 <div class="border-l-2 border-theme/50 pl-3 space-y-0.5">
-                  <div class="font-bold text-white text-[12px]">Conseiller stratégique performance & IA responsable</div>
+                  <div class="font-bold text-theme text-[12px]">Conseiller stratégique performance & IA responsable</div>
                   <div class="text-[11px] font-mono text-theme-accent">MIFI · Gouvernement du Québec (2026 — Présent)</div>
                 </div>
                 <div class="border-l-2 border-theme/50 pl-3 space-y-0.5">
-                  <div class="font-bold text-white text-[12px]">Conseiller principal gouvernance financière</div>
+                  <div class="font-bold text-theme text-[12px]">Conseiller principal gouvernance financière</div>
                   <div class="text-[11px] font-mono text-theme-accent">Ministère de l'Éducation (2024 — 2025)</div>
                 </div>
                 <div class="border-l-2 border-theme/50 pl-3 space-y-0.5">
-                  <div class="font-bold text-white text-[12px]">Conseiller principal BI & performance financière</div>
+                  <div class="font-bold text-theme text-[12px]">Conseiller principal BI & performance financière</div>
                   <div class="text-[11px] font-mono text-theme-accent">Banque Desjardins (2023 — 2024)</div>
                 </div>
                 <div class="border-l-2 border-theme/50 pl-3 space-y-0.5">
-                  <div class="font-bold text-white text-[12px]">Inspecteur Général (Nommé par décret présidentiel)</div>
+                  <div class="font-bold text-theme text-[12px]">Inspecteur Général (Nommé par décret présidentiel)</div>
                   <div class="text-[11px] font-mono text-theme-accent">Gouvernement de la Guinée (2020 — 2023)</div>
                 </div>
               </div>
@@ -517,23 +553,23 @@
               <!-- Panneau Diplômes -->
               <div id="cv-pane-edu" class="hidden space-y-2.5 text-xs">
                 <div class="card-theme p-2.5 rounded-xl border border-theme/40">
-                  <div class="font-bold text-white text-[11px]">DESS en IA appliquée à la gestion des affaires</div>
+                  <div class="font-bold text-theme text-[11px]">DESS en IA appliquée à la gestion des affaires</div>
                   <div class="text-[10px] font-mono text-theme-accent">UQAR (Campus de Lévis, Canada)</div>
                 </div>
                 <div class="card-theme p-2.5 rounded-xl border border-theme/40">
-                  <div class="font-bold text-white text-[11px]">Spécialisation Big Data & BI + Spécialisation de Solutions IA</div>
+                  <div class="font-bold text-theme text-[11px]">Spécialisation Big Data & BI + Spécialisation de Solutions IA</div>
                   <div class="text-[10px] font-mono text-theme-accent">Cégep de Sainte-Foy (Québec)</div>
                 </div>
                 <div class="card-theme p-2.5 rounded-xl border border-theme/40">
-                  <div class="font-bold text-white text-[11px]">Certification universitaire en finances</div>
+                  <div class="font-bold text-theme text-[11px]">Certification universitaire en finances</div>
                   <div class="text-[10px] font-mono text-theme-accent">HEC Montréal (Canada)</div>
                 </div>
                 <div class="card-theme p-2.5 rounded-xl border border-theme/40">
-                  <div class="font-bold text-white text-[11px]">Maîtrise en sciences économiques & Licence Éco Appliquée</div>
+                  <div class="font-bold text-theme text-[11px]">Maîtrise en sciences économiques & Licence Éco Appliquée</div>
                   <div class="text-[10px] font-mono text-theme-accent">Université de Caen (France)</div>
                 </div>
                 <div class="card-theme p-2.5 rounded-xl border border-theme/40">
-                  <div class="font-bold text-white text-[11px]">Licence MISAE & DEUG Mathématiques-Info-Éco</div>
+                  <div class="font-bold text-theme text-[11px]">Licence MISAE & DEUG Mathématiques-Info-Éco</div>
                   <div class="text-[10px] font-mono text-theme-accent">UGANC Conakry (Guinée)</div>
                 </div>
               </div>
@@ -578,7 +614,7 @@
   <!-- ========================================================
        SECTION 2 : LES 6 PILIERS D'EXPERTISE STRATÉGIQUE
        ======================================================== -->
-  <section id="piliers" class="relative py-20 border-t border-theme/30 overflow-hidden">
+  <section id="piliers" class="relative py-14 sm:py-20 border-t border-theme/30 overflow-x-clip">
     <!-- Watermark text -->
     <div class="watermark-text absolute top-10 left-10 select-none">
       STRATÉGIE
@@ -589,7 +625,7 @@
       <!-- En-tête de section -->
       <div class="max-w-3xl space-y-3">
         <div class="kicker-tag">// 02 · LE HUB STRATÉGIQUE</div>
-        <h2 class="text-3xl sm:text-4xl font-black font-title">
+        <h2 class="text-2xl sm:text-3xl lg:text-4xl font-black font-title">
           Les 6 Piliers d'Expertise Stratégique & Technologique
         </h2>
         <p class="text-sm sm:text-base text-theme-muted">
@@ -607,7 +643,7 @@
           </div>
           <div class="space-y-1.5">
             <div class="text-[11px] font-mono text-theme-accent font-semibold">PILIER 01</div>
-            <h3 class="font-title font-bold text-lg text-white">Pilotage de Portefeuilles & Réformes</h3>
+            <h3 class="font-title font-bold text-lg text-theme">Pilotage de Portefeuilles & Réformes</h3>
           </div>
           <p class="text-xs text-theme-muted leading-relaxed">
             Alignement stratégique, Gestion Axée sur les Résultats (GAR), jalons Stage-Gate, gouvernance de portefeuilles de programmes ministériels et optimisation des allocations de ressources.
@@ -626,7 +662,7 @@
           </div>
           <div class="space-y-1.5">
             <div class="text-[11px] font-mono text-theme-accent font-semibold">PILIER 02</div>
-            <h3 class="font-title font-bold text-lg text-white">Inspection Générale & Maîtrise des Risques</h3>
+            <h3 class="font-title font-bold text-lg text-theme">Inspection Générale & Maîtrise des Risques</h3>
           </div>
           <p class="text-xs text-theme-muted leading-relaxed">
             Audits financiers et opérationnels d'organismes publics, investigations administratives, contrôle interne d'État, cartographie des risques majeurs et arbitrages de haute direction.
@@ -645,7 +681,7 @@
           </div>
           <div class="space-y-1.5">
             <div class="text-[11px] font-mono text-theme-accent font-semibold">PILIER 03</div>
-            <h3 class="font-title font-bold text-lg text-white">IA Responsable & Automatisation</h3>
+            <h3 class="font-title font-bold text-lg text-theme">IA Responsable & Automatisation</h3>
           </div>
           <p class="text-xs text-theme-muted leading-relaxed">
             Conformité aux cadres ISO/IEC 42001, audit d'explicabilité et d'équité algorithmique, intégration d'agents IA, automatisation intelligente des processus métiers (n8n, APIs).
@@ -664,7 +700,7 @@
           </div>
           <div class="space-y-1.5">
             <div class="text-[11px] font-mono text-theme-accent font-semibold">PILIER 04</div>
-            <h3 class="font-title font-bold text-lg text-white">Business Intelligence & Analytique Avancée</h3>
+            <h3 class="font-title font-bold text-lg text-theme">Business Intelligence & Analytique Avancée</h3>
           </div>
           <p class="text-xs text-theme-muted leading-relaxed">
             Architectures Microsoft Fabric (OneLake, Direct Lake), modélisation sémantique DAX complexe, tableaux de bord interactifs Power BI, sécurité granulaire Row-Level Security (RLS).
@@ -683,7 +719,7 @@
           </div>
           <div class="space-y-1.5">
             <div class="text-[11px] font-mono text-theme-accent font-semibold">PILIER 05</div>
-            <h3 class="font-title font-bold text-lg text-white">Finances Publiques & Gouvernance Budgétaire</h3>
+            <h3 class="font-title font-bold text-lg text-theme">Finances Publiques & Gouvernance Budgétaire</h3>
           </div>
           <p class="text-xs text-theme-muted leading-relaxed">
             Planification financière pluriannuelle, cadrage des dépenses ministérielles, modélisation de charges d'organismes sous tutelle, analyse de variance et reporting pour bailleurs.
@@ -702,7 +738,7 @@
           </div>
           <div class="space-y-1.5">
             <div class="text-[11px] font-mono text-theme-accent font-semibold">PILIER 06</div>
-            <h3 class="font-title font-bold text-lg text-white">Informatique & Statistiques Décisionnelles</h3>
+            <h3 class="font-title font-bold text-lg text-theme">Informatique & Statistiques Décisionnelles</h3>
           </div>
           <p class="text-xs text-theme-muted leading-relaxed">
             Socle d'ingénierie mathématique et informatique (MISAE, UGANC) : requêtage SQL haute performance, programmation Python pour l'analyse stochastique et modélisation de données.
@@ -722,7 +758,7 @@
   <!-- ========================================================
        SECTION 3 : PROGRAMMES & PROJETS MAJEURS
        ======================================================== -->
-  <section id="projets" class="relative py-20 border-t border-theme/30 overflow-hidden">
+  <section id="projets" class="relative py-14 sm:py-20 border-t border-theme/30 overflow-x-clip">
     <!-- Watermark text -->
     <div class="watermark-text absolute top-10 right-10 select-none">
       PROJETS
@@ -734,7 +770,7 @@
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div class="max-w-3xl space-y-3">
           <div class="kicker-tag">// 03 · PROGRAMMES & MISSIONS D'ENVERGURE</div>
-          <h2 class="text-3xl sm:text-4xl font-black font-title">
+          <h2 class="text-2xl sm:text-3xl lg:text-4xl font-black font-title">
             Programmes & Projets Complexes Dirigés ou Supervisés
           </h2>
           <p class="text-sm sm:text-base text-theme-muted">
@@ -744,19 +780,19 @@
 
         <!-- Filtres -->
         <div class="flex flex-wrap gap-2 text-xs font-mono">
-          <button onclick="filterProjects('all')" class="filter-btn px-3 py-1.5 rounded-xl font-bold transition-all" data-filter="all" style="background: var(--accent); color: var(--bg);">
+          <button onclick="filterProjects('all')" class="filter-btn px-3.5 py-2 min-h-[38px] rounded-xl font-bold transition-all" data-filter="all" style="background: var(--accent); color: var(--bg);">
             Tous (6)
           </button>
-          <button onclick="filterProjects('gov')" class="filter-btn px-3 py-1.5 rounded-xl card-theme border border-theme hover:border-theme-hover transition-all" data-filter="gov">
+          <button onclick="filterProjects('gov')" class="filter-btn px-3.5 py-2 min-h-[38px] rounded-xl card-theme border border-theme hover:border-theme-hover transition-all" data-filter="gov">
             Gouvernance & Risques
           </button>
-          <button onclick="filterProjects('pub')" class="filter-btn px-3 py-1.5 rounded-xl card-theme border border-theme hover:border-theme-hover transition-all" data-filter="pub">
+          <button onclick="filterProjects('pub')" class="filter-btn px-3.5 py-2 min-h-[38px] rounded-xl card-theme border border-theme hover:border-theme-hover transition-all" data-filter="pub">
             Secteur Public & Ministères
           </button>
-          <button onclick="filterProjects('bi')" class="filter-btn px-3 py-1.5 rounded-xl card-theme border border-theme hover:border-theme-hover transition-all" data-filter="bi">
+          <button onclick="filterProjects('bi')" class="filter-btn px-3.5 py-2 min-h-[38px] rounded-xl card-theme border border-theme hover:border-theme-hover transition-all" data-filter="bi">
             BI & Analytique
           </button>
-          <button onclick="filterProjects('ia')" class="filter-btn px-3 py-1.5 rounded-xl card-theme border border-theme hover:border-theme-hover transition-all" data-filter="ia">
+          <button onclick="filterProjects('ia')" class="filter-btn px-3.5 py-2 min-h-[38px] rounded-xl card-theme border border-theme hover:border-theme-hover transition-all" data-filter="ia">
             IA Responsable
           </button>
         </div>
@@ -774,13 +810,13 @@
               </span>
               <span class="text-xs font-mono text-theme-muted">2 Mandats</span>
             </div>
-            <h3 class="font-title font-bold text-lg text-white leading-snug">
+            <h3 class="font-title font-bold text-lg text-theme leading-snug">
               Inspection Générale et Audit des Projets Publics & Organismes Sous Tutelle
             </h3>
             <p class="text-xs text-theme-muted leading-relaxed">
               Missions d'inspection d'État, contrôle financier, audit de conformité et redressement des projets d'investissements publics en République de Guinée (Décret présidentiel).
             </p>
-            <div class="space-y-1.5 pt-2 text-xs text-slate-300">
+            <div class="space-y-1.5 pt-2 text-xs text-theme-soft">
               <div class="flex items-center gap-2">
                 <i data-lucide="check" class="w-3.5 h-3.5 text-theme-accent shrink-0"></i>
                 <span>Supervision de portefeuilles &gt; 500M$ USD</span>
@@ -814,13 +850,13 @@
               </span>
               <span class="text-xs font-mono text-theme-muted">2026 — Présent</span>
             </div>
-            <h3 class="font-title font-bold text-lg text-white leading-snug">
+            <h3 class="font-title font-bold text-lg text-theme leading-snug">
               Pilotage de la Performance Financière & Gouvernance de l'IA Responsable
             </h3>
             <p class="text-xs text-theme-muted leading-relaxed">
               Direction des services informationnels (DSIG) : pilotage budgétaire automatisé Power BI, dépersonnalisation des données (Loi 25) et gouvernance de l'IA responsable.
             </p>
-            <div class="space-y-1.5 pt-2 text-xs text-slate-300">
+            <div class="space-y-1.5 pt-2 text-xs text-theme-soft">
               <div class="flex items-center gap-2">
                 <i data-lucide="check" class="w-3.5 h-3.5 text-theme-accent shrink-0"></i>
                 <span>Tableau de bord DSIG consolidé & automatisé</span>
@@ -854,13 +890,13 @@
               </span>
               <span class="text-xs font-mono text-theme-muted">2024 — 2025</span>
             </div>
-            <h3 class="font-title font-bold text-lg text-white leading-snug">
+            <h3 class="font-title font-bold text-lg text-theme leading-snug">
               Modernisation du Pilotage Économique & Budgétaire Institutionnel
             </h3>
             <p class="text-xs text-theme-muted leading-relaxed">
               Conseil d'expert auprès de la haute direction du Ministère de l'Éducation sur la gouvernance financière, planification pluriannuelle et modélisation de charges.
             </p>
-            <div class="space-y-1.5 pt-2 text-xs text-slate-300">
+            <div class="space-y-1.5 pt-2 text-xs text-theme-soft">
               <div class="flex items-center gap-2">
                 <i data-lucide="check" class="w-3.5 h-3.5 text-theme-accent shrink-0"></i>
                 <span>+28% précision du taux d'exécution</span>
@@ -894,13 +930,13 @@
               </span>
               <span class="text-xs font-mono text-theme-muted">2023 — 2024</span>
             </div>
-            <h3 class="font-title font-bold text-lg text-white leading-snug">
+            <h3 class="font-title font-bold text-lg text-theme leading-snug">
               Programme de BI & Analytique Financière de Bout en Bout
             </h3>
             <p class="text-xs text-theme-muted leading-relaxed">
               Refonte des architectures décisionnelles financières, modélisation DAX en étoile, sécurisation RLS et tableaux de bord exécutifs pour la haute direction bancaire.
             </p>
-            <div class="space-y-1.5 pt-2 text-xs text-slate-300">
+            <div class="space-y-1.5 pt-2 text-xs text-theme-soft">
               <div class="flex items-center gap-2">
                 <i data-lucide="check" class="w-3.5 h-3.5 text-theme-accent shrink-0"></i>
                 <span>-70% sur les délais de reporting</span>
@@ -934,13 +970,13 @@
               </span>
               <span class="text-xs font-mono text-theme-muted">DESS IA · UQAR 2026</span>
             </div>
-            <h3 class="font-title font-bold text-lg text-white leading-snug">
+            <h3 class="font-title font-bold text-lg text-theme leading-snug">
               IA-Pilot – Dispositif intelligent de Gouvernance et Gestion de Projets d'IA
             </h3>
             <p class="text-xs text-theme-muted leading-relaxed">
               Activité intégrative de mise en pratique (DESS en IA appliquée à la gestion des affaires, UQAR, ADM 622-24, 2026) : dispositif intelligent de gestion des projets d'IA intégrant évaluation de la maturité, conformité éthique et maîtrise des risques selon ISO/IEC 42001.
             </p>
-            <div class="space-y-1.5 pt-2 text-xs text-slate-300">
+            <div class="space-y-1.5 pt-2 text-xs text-theme-soft">
               <div class="flex items-center gap-2">
                 <i data-lucide="check" class="w-3.5 h-3.5 text-theme-accent shrink-0"></i>
                 <span>Alignement 100% ISO/IEC 42001</span>
@@ -974,13 +1010,13 @@
               </span>
               <span class="text-xs font-mono text-theme-muted">UQAR Affaires</span>
             </div>
-            <h3 class="font-title font-bold text-lg text-white leading-snug">
+            <h3 class="font-title font-bold text-lg text-theme leading-snug">
               Cas d'Études Numériques & Transformation d'Entreprises par l'IA
             </h3>
             <p class="text-xs text-theme-muted leading-relaxed">
               Diagnostic stratégique approfondi de systèmes de prêts hypothécaires (Rivard) et feuille de route d'adoption de l'IA pour grande corporation énergétique (Vistra Corp).
             </p>
-            <div class="space-y-1.5 pt-2 text-xs text-slate-300">
+            <div class="space-y-1.5 pt-2 text-xs text-theme-soft">
               <div class="flex items-center gap-2">
                 <i data-lucide="check" class="w-3.5 h-3.5 text-theme-accent shrink-0"></i>
                 <span>Feuille de route d'adoption IA chiffrée</span>
@@ -1013,7 +1049,7 @@
   <!-- ========================================================
        SECTION 4 : RÉSULTATS QUANTIFIÉS & IMPACT D'AFFAIRES
        ======================================================== -->
-  <section id="realisations" class="relative py-20 border-t border-theme/30 overflow-hidden">
+  <section id="realisations" class="relative py-14 sm:py-20 border-t border-theme/30 overflow-x-clip">
     <!-- Watermark text -->
     <div class="watermark-text absolute top-10 left-10 select-none">
       IMPACT
@@ -1024,7 +1060,7 @@
       <!-- En-tête -->
       <div class="max-w-3xl space-y-3">
         <div class="kicker-tag">// 04 · VALEUR MESURABLE & RÉSULTATS D'AFFAIRES</div>
-        <h2 class="text-3xl sm:text-4xl font-black font-title">
+        <h2 class="text-2xl sm:text-3xl lg:text-4xl font-black font-title">
           Réalisations Majeures & Résultats Quantifiés
         </h2>
         <p class="text-sm sm:text-base text-theme-muted">
@@ -1037,7 +1073,7 @@
         
         <div class="card-theme p-8 rounded-3xl border border-theme space-y-3">
           <div class="text-4xl sm:text-5xl font-black font-title text-emerald-400">+28%</div>
-          <div class="font-title font-bold text-base text-white">Taux d'Exécution Budgétaire</div>
+          <div class="font-title font-bold text-base text-theme">Taux d'Exécution Budgétaire</div>
           <p class="text-xs text-theme-muted leading-relaxed">
             Amélioration mesurée de la cadence d'exécution et de la prévisibilité pluriannuelle des enveloppes budgétaires des programmes publics.
           </p>
@@ -1045,7 +1081,7 @@
 
         <div class="card-theme p-8 rounded-3xl border border-theme space-y-3">
           <div class="text-4xl sm:text-5xl font-black font-title text-blue-400">-42%</div>
-          <div class="font-title font-bold text-base text-white">Réallocations Non Planifiées</div>
+          <div class="font-title font-bold text-base text-theme">Réallocations Non Planifiées</div>
           <p class="text-xs text-theme-muted leading-relaxed">
             Réduction substantielle des arbitrages d'urgence grâce à la mise en place de modèles sémantiques prédictifs et d'analyses de variance mensuelles.
           </p>
@@ -1053,7 +1089,7 @@
 
         <div class="card-theme p-8 rounded-3xl border border-theme space-y-3">
           <div class="text-4xl sm:text-5xl font-black font-title text-cyan-400">÷3</div>
-          <div class="font-title font-bold text-base text-white">Délais de Décision Exécutive</div>
+          <div class="font-title font-bold text-base text-theme">Délais de Décision Exécutive</div>
           <p class="text-xs text-theme-muted leading-relaxed">
             Accélération par trois des processus décisionnels des comités de direction grâce aux tableaux de bord automatisés en temps quasi-réel.
           </p>
@@ -1061,7 +1097,7 @@
 
         <div class="card-theme p-8 rounded-3xl border border-theme space-y-3">
           <div class="text-4xl sm:text-5xl font-black font-title text-rose-400">-65%</div>
-          <div class="font-title font-bold text-base text-white">Exposition aux Risques d'État</div>
+          <div class="font-title font-bold text-base text-theme">Exposition aux Risques d'État</div>
           <p class="text-xs text-theme-muted leading-relaxed">
             Atténuation drastique des risques financiers, contractuels et de non-conformité par des audits d'inspection générale ciblés et impartiaux.
           </p>
@@ -1069,7 +1105,7 @@
 
         <div class="card-theme p-8 rounded-3xl border border-theme space-y-3">
           <div class="text-4xl sm:text-5xl font-black font-title text-violet-400">85%</div>
-          <div class="font-title font-bold text-base text-white">Automatisation du Reporting</div>
+          <div class="font-title font-bold text-base text-theme">Automatisation du Reporting</div>
           <p class="text-xs text-theme-muted leading-relaxed">
             Suppression des tâches manuelles de consolidation et d'extraction de données via des pipelines Power BI, Fabric et automatisations n8n.
           </p>
@@ -1077,7 +1113,7 @@
 
         <div class="card-theme p-8 rounded-3xl border border-theme space-y-3">
           <div class="text-4xl sm:text-5xl font-black font-title text-amber-400">450+</div>
-          <div class="font-title font-bold text-base text-white">Cadres & Analystes Formés</div>
+          <div class="font-title font-bold text-base text-theme">Cadres & Analystes Formés</div>
           <p class="text-xs text-theme-muted leading-relaxed">
             Renforcement des capacités institutionnelles en gestion axée sur les résultats, modélisation DAX, conformité de l'IA et gouvernance des données.
           </p>
@@ -1091,7 +1127,7 @@
   <!-- ========================================================
        SECTION 5 : COMPÉTENCES & RADAR TECHNOLOGIQUE
        ======================================================== -->
-  <section id="competences" class="relative py-20 border-t border-theme/30 overflow-hidden">
+  <section id="competences" class="relative py-14 sm:py-20 border-t border-theme/30 overflow-x-clip">
     <!-- Watermark text -->
     <div class="watermark-text absolute top-10 right-10 select-none">
       EXPERTISE
@@ -1103,7 +1139,7 @@
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div class="max-w-3xl space-y-3">
           <div class="kicker-tag">// 05 · ARSENAL TECHNIQUE & RADAR DE COMPÉTENCES</div>
-          <h2 class="text-3xl sm:text-4xl font-black font-title">
+          <h2 class="text-2xl sm:text-3xl lg:text-4xl font-black font-title">
             Compétences Clés & Radar Technologique
           </h2>
           <p class="text-sm sm:text-base text-theme-muted">
@@ -1112,11 +1148,11 @@
         </div>
 
         <!-- Bascule vue -->
-        <div class="flex items-center rounded-xl card-theme p-1 border border-theme text-xs font-mono">
-          <button id="toggle-grid-btn" onclick="switchSkillView('grid')" class="px-3.5 py-1.5 rounded-lg font-bold transition-all" style="background: var(--accent); color: var(--bg);">
+        <div class="grid grid-cols-2 sm:inline-flex items-center rounded-xl card-theme p-1 border border-theme text-xs font-mono w-full sm:w-auto gap-1">
+          <button id="toggle-grid-btn" onclick="switchSkillView('grid')" class="px-3 sm:px-3.5 py-2 sm:py-1.5 min-h-[40px] rounded-lg font-bold transition-all text-center" style="background: var(--accent); color: var(--bg);">
             Jauges & Compétences
           </button>
-          <button id="toggle-radar-btn" onclick="switchSkillView('radar')" class="px-3.5 py-1.5 rounded-lg text-theme-muted hover:text-white transition-all">
+          <button id="toggle-radar-btn" onclick="switchSkillView('radar')" class="px-3 sm:px-3.5 py-2 sm:py-1.5 min-h-[40px] rounded-lg text-theme-muted hover:text-theme transition-all text-center">
             Stack Technologique
           </button>
         </div>
@@ -1134,10 +1170,10 @@
                 <circle cx="50" cy="50" r="40" stroke="currentColor" stroke-width="8" class="text-theme-muted/20" fill="none"/>
                 <circle cx="50" cy="50" r="40" stroke="currentColor" stroke-width="8" class="skill-progress-ring text-theme-accent" fill="none" stroke-linecap="round" data-percent="98" style="stroke-dasharray: 251.32; stroke-dashoffset: 251.32;"/>
               </svg>
-              <span class="absolute font-title font-bold text-lg text-white">98%</span>
+              <span class="absolute font-title font-bold text-lg text-theme">98%</span>
             </div>
             <div>
-              <div class="font-title font-bold text-sm text-white">Pilotage & PMO</div>
+              <div class="font-title font-bold text-sm text-theme">Pilotage & PMO</div>
               <div class="text-[11px] font-mono text-theme-muted">Direction GAR / Stage-Gate</div>
             </div>
           </div>
@@ -1148,10 +1184,10 @@
                 <circle cx="50" cy="50" r="40" stroke="currentColor" stroke-width="8" class="text-theme-muted/20" fill="none"/>
                 <circle cx="50" cy="50" r="40" stroke="currentColor" stroke-width="8" class="skill-progress-ring text-theme-accent" fill="none" stroke-linecap="round" data-percent="96" style="stroke-dasharray: 251.32; stroke-dashoffset: 251.32;"/>
               </svg>
-              <span class="absolute font-title font-bold text-lg text-white">96%</span>
+              <span class="absolute font-title font-bold text-lg text-theme">96%</span>
             </div>
             <div>
-              <div class="font-title font-bold text-sm text-white">Fabric & Power BI</div>
+              <div class="font-title font-bold text-sm text-theme">Fabric & Power BI</div>
               <div class="text-[11px] font-mono text-theme-muted">DAX Avancé & OneLake</div>
             </div>
           </div>
@@ -1162,10 +1198,10 @@
                 <circle cx="50" cy="50" r="40" stroke="currentColor" stroke-width="8" class="text-theme-muted/20" fill="none"/>
                 <circle cx="50" cy="50" r="40" stroke="currentColor" stroke-width="8" class="skill-progress-ring text-theme-accent" fill="none" stroke-linecap="round" data-percent="95" style="stroke-dasharray: 251.32; stroke-dashoffset: 251.32;"/>
               </svg>
-              <span class="absolute font-title font-bold text-lg text-white">95%</span>
+              <span class="absolute font-title font-bold text-lg text-theme">95%</span>
             </div>
             <div>
-              <div class="font-title font-bold text-sm text-white">Inspection & Risques</div>
+              <div class="font-title font-bold text-sm text-theme">Inspection & Risques</div>
               <div class="text-[11px] font-mono text-theme-muted">Audit d'État & Contrôle</div>
             </div>
           </div>
@@ -1176,10 +1212,10 @@
                 <circle cx="50" cy="50" r="40" stroke="currentColor" stroke-width="8" class="text-theme-muted/20" fill="none"/>
                 <circle cx="50" cy="50" r="40" stroke="currentColor" stroke-width="8" class="skill-progress-ring text-theme-accent" fill="none" stroke-linecap="round" data-percent="94" style="stroke-dasharray: 251.32; stroke-dashoffset: 251.32;"/>
               </svg>
-              <span class="absolute font-title font-bold text-lg text-white">94%</span>
+              <span class="absolute font-title font-bold text-lg text-theme">94%</span>
             </div>
             <div>
-              <div class="font-title font-bold text-sm text-white">IA & Éthique</div>
+              <div class="font-title font-bold text-sm text-theme">IA & Éthique</div>
               <div class="text-[11px] font-mono text-theme-muted">ISO 42001 & Modèles IA</div>
             </div>
           </div>
@@ -1190,7 +1226,7 @@
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           
           <div class="card-theme p-6 rounded-3xl border border-theme space-y-3">
-            <h4 class="font-title font-bold text-base text-white flex items-center gap-2">
+            <h4 class="font-title font-bold text-base text-theme flex items-center gap-2">
               <i data-lucide="layers" class="w-4 h-4 text-theme-accent"></i>
               <span>Pilotage de Portefeuilles & PMO</span>
             </h4>
@@ -1203,7 +1239,7 @@
           </div>
 
           <div class="card-theme p-6 rounded-3xl border border-theme space-y-3">
-            <h4 class="font-title font-bold text-base text-white flex items-center gap-2">
+            <h4 class="font-title font-bold text-base text-theme flex items-center gap-2">
               <i data-lucide="line-chart" class="w-4 h-4 text-theme-accent"></i>
               <span>BI, Données & Restitution</span>
             </h4>
@@ -1216,7 +1252,7 @@
           </div>
 
           <div class="card-theme p-6 rounded-3xl border border-theme space-y-3">
-            <h4 class="font-title font-bold text-base text-white flex items-center gap-2">
+            <h4 class="font-title font-bold text-base text-theme flex items-center gap-2">
               <i data-lucide="brain-circuit" class="w-4 h-4 text-theme-accent"></i>
               <span>IA, Automatisation & Éthique</span>
             </h4>
@@ -1229,7 +1265,7 @@
           </div>
 
           <div class="card-theme p-6 rounded-3xl border border-theme space-y-3">
-            <h4 class="font-title font-bold text-base text-white flex items-center gap-2">
+            <h4 class="font-title font-bold text-base text-theme flex items-center gap-2">
               <i data-lucide="shield-check" class="w-4 h-4 text-theme-accent"></i>
               <span>Inspection, Audit & Risques</span>
             </h4>
@@ -1242,7 +1278,7 @@
           </div>
 
           <div class="card-theme p-6 rounded-3xl border border-theme space-y-3">
-            <h4 class="font-title font-bold text-base text-white flex items-center gap-2">
+            <h4 class="font-title font-bold text-base text-theme flex items-center gap-2">
               <i data-lucide="landmark" class="w-4 h-4 text-theme-accent"></i>
               <span>Finances Publiques & Économie</span>
             </h4>
@@ -1255,7 +1291,7 @@
           </div>
 
           <div class="card-theme p-6 rounded-3xl border border-theme space-y-3">
-            <h4 class="font-title font-bold text-base text-white flex items-center gap-2">
+            <h4 class="font-title font-bold text-base text-theme flex items-center gap-2">
               <i data-lucide="code-2" class="w-4 h-4 text-theme-accent"></i>
               <span>Ingénierie & Bases de Données</span>
             </h4>
@@ -1282,7 +1318,7 @@
               </div>
               <span class="text-[10px] font-mono px-2 py-0.5 rounded-full card-theme text-theme-accent">Direction</span>
             </div>
-            <h4 class="font-title font-bold text-base text-white group-hover:text-theme-accent transition-colors">Pilotage de Portefeuilles & PMO</h4>
+            <h4 class="font-title font-bold text-base text-theme group-hover:text-theme-accent transition-colors">Pilotage de Portefeuilles & PMO</h4>
             <p class="text-xs text-theme-muted mt-1">GAR, Stage-Gate et comités d'arbitrage de haut niveau.</p>
             <div class="mt-4 flex items-center gap-1.5 text-xs font-mono text-theme-accent">
               <span>Inspecter le cas d'usage</span>
@@ -1297,7 +1333,7 @@
               </div>
               <span class="text-[10px] font-mono px-2 py-0.5 rounded-full card-theme text-theme-accent">Expert 96%</span>
             </div>
-            <h4 class="font-title font-bold text-base text-white group-hover:text-theme-accent transition-colors">Microsoft Power BI & DAX</h4>
+            <h4 class="font-title font-bold text-base text-theme group-hover:text-theme-accent transition-colors">Microsoft Power BI & DAX</h4>
             <p class="text-xs text-theme-muted mt-1">Modèles sémantiques décisionnels complexes & RLS.</p>
             <div class="mt-4 flex items-center gap-1.5 text-xs font-mono text-theme-accent">
               <span>Inspecter le cas d'usage</span>
@@ -1312,7 +1348,7 @@
               </div>
               <span class="text-[10px] font-mono px-2 py-0.5 rounded-full card-theme text-theme-accent">Certifié DP-700</span>
             </div>
-            <h4 class="font-title font-bold text-base text-white group-hover:text-theme-accent transition-colors">Microsoft Fabric & OneLake</h4>
+            <h4 class="font-title font-bold text-base text-theme group-hover:text-theme-accent transition-colors">Microsoft Fabric & OneLake</h4>
             <p class="text-xs text-theme-muted mt-1">Architecture Lakehouse moderne & Direct Lake.</p>
             <div class="mt-4 flex items-center gap-1.5 text-xs font-mono text-theme-accent">
               <span>Inspecter le cas d'usage</span>
@@ -1327,7 +1363,7 @@
               </div>
               <span class="text-[10px] font-mono px-2 py-0.5 rounded-full card-theme text-theme-accent">ISO 42001</span>
             </div>
-            <h4 class="font-title font-bold text-base text-white group-hover:text-theme-accent transition-colors">IA Responsable & Éthique</h4>
+            <h4 class="font-title font-bold text-base text-theme group-hover:text-theme-accent transition-colors">IA Responsable & Éthique</h4>
             <p class="text-xs text-theme-muted mt-1">Gouvernance, évaluation des risques et cadres légaux.</p>
             <div class="mt-4 flex items-center gap-1.5 text-xs font-mono text-theme-accent">
               <span>Inspecter le cas d'usage</span>
@@ -1342,7 +1378,7 @@
               </div>
               <span class="text-[10px] font-mono px-2 py-0.5 rounded-full card-theme text-theme-accent">2 Mandats Décret</span>
             </div>
-            <h4 class="font-title font-bold text-base text-white group-hover:text-theme-accent transition-colors">Inspection d'État & Risques</h4>
+            <h4 class="font-title font-bold text-base text-theme group-hover:text-theme-accent transition-colors">Inspection d'État & Risques</h4>
             <p class="text-xs text-theme-muted mt-1">Audit de performance et conformité des projets publics.</p>
             <div class="mt-4 flex items-center gap-1.5 text-xs font-mono text-theme-accent">
               <span>Inspecter le cas d'usage</span>
@@ -1357,7 +1393,7 @@
               </div>
               <span class="text-[10px] font-mono px-2 py-0.5 rounded-full card-theme text-theme-accent">Master Éco</span>
             </div>
-            <h4 class="font-title font-bold text-base text-white group-hover:text-theme-accent transition-colors">Finances Publiques & Cadrage</h4>
+            <h4 class="font-title font-bold text-base text-theme group-hover:text-theme-accent transition-colors">Finances Publiques & Cadrage</h4>
             <p class="text-xs text-theme-muted mt-1">Budgets de programmes, lois de finances et soutenabilité.</p>
             <div class="mt-4 flex items-center gap-1.5 text-xs font-mono text-theme-accent">
               <span>Inspecter le cas d'usage</span>
@@ -1372,7 +1408,7 @@
               </div>
               <span class="text-[10px] font-mono px-2 py-0.5 rounded-full card-theme text-theme-accent">Python 94%</span>
             </div>
-            <h4 class="font-title font-bold text-base text-white group-hover:text-theme-accent transition-colors">Python pour l'Analyse & IA</h4>
+            <h4 class="font-title font-bold text-base text-theme group-hover:text-theme-accent transition-colors">Python pour l'Analyse & IA</h4>
             <p class="text-xs text-theme-muted mt-1">Scikit-learn, Pandas et modélisation stochastique.</p>
             <div class="mt-4 flex items-center gap-1.5 text-xs font-mono text-theme-accent">
               <span>Inspecter le cas d'usage</span>
@@ -1387,7 +1423,7 @@
               </div>
               <span class="text-[10px] font-mono px-2 py-0.5 rounded-full card-theme text-theme-accent">Expert 98%</span>
             </div>
-            <h4 class="font-title font-bold text-base text-white group-hover:text-theme-accent transition-colors">SQL Avancé & Systèmes</h4>
+            <h4 class="font-title font-bold text-base text-theme group-hover:text-theme-accent transition-colors">SQL Avancé & Systèmes</h4>
             <p class="text-xs text-theme-muted mt-1">Requêtes lourdes, CTEs, tuning Oracle & SQL Server.</p>
             <div class="mt-4 flex items-center gap-1.5 text-xs font-mono text-theme-accent">
               <span>Inspecter le cas d'usage</span>
@@ -1402,7 +1438,7 @@
               </div>
               <span class="text-[10px] font-mono px-2 py-0.5 rounded-full card-theme text-theme-accent">Expert 95%</span>
             </div>
-            <h4 class="font-title font-bold text-base text-white group-hover:text-theme-accent transition-colors">Automatisation Intelligente & n8n</h4>
+            <h4 class="font-title font-bold text-base text-theme group-hover:text-theme-accent transition-colors">Automatisation Intelligente & n8n</h4>
             <p class="text-xs text-theme-muted mt-1">Pipelines de travail, agents autonomes et connecteurs APIs.</p>
             <div class="mt-4 flex items-center gap-1.5 text-xs font-mono text-theme-accent">
               <span>Inspecter le cas d'usage</span>
@@ -1419,7 +1455,7 @@
   <!-- ========================================================
        SECTION 6 : PARCOURS PROFESSIONNEL & FORMATION
        ======================================================== -->
-  <section id="parcours" class="relative py-20 border-t border-theme/30 overflow-hidden">
+  <section id="parcours" class="relative py-14 sm:py-20 border-t border-theme/30 overflow-x-clip">
     <!-- Watermark text -->
     <div class="watermark-text absolute top-10 left-10 select-none">
       PARCOURS
@@ -1430,7 +1466,7 @@
       <!-- En-tête -->
       <div class="max-w-3xl space-y-3">
         <div class="kicker-tag">// 06 · TRAJECTOIRE DIRIGEANTE & FORMATION SUPÉRIEURE</div>
-        <h2 class="text-3xl sm:text-4xl font-black font-title">
+        <h2 class="text-2xl sm:text-3xl lg:text-4xl font-black font-title">
           Parcours Professionnel & Formation d'Élite
         </h2>
         <p class="text-sm sm:text-base text-theme-muted">
@@ -1442,7 +1478,7 @@
         
         <!-- Timeline Expériences Professionnelles (Left 6 cols) -->
         <div class="lg:col-span-6 space-y-6">
-          <h3 class="font-title font-bold text-xl text-white flex items-center gap-2">
+          <h3 class="font-title font-bold text-xl text-theme flex items-center gap-2">
             <i data-lucide="briefcase" class="w-5 h-5 text-theme-accent"></i>
             <span>Expérience Professionnelle & Mandats</span>
           </h3>
@@ -1453,7 +1489,7 @@
             <div class="relative group">
               <span class="absolute -left-[31px] top-1.5 w-3 h-3 rounded-full border-2 border-theme" style="background: var(--accent);"></span>
               <div class="text-xs font-mono text-theme-accent font-semibold">Janvier 2026 — Présent</div>
-              <h4 class="font-title font-bold text-base text-white group-hover:text-theme-accent transition-colors">
+              <h4 class="font-title font-bold text-base text-theme group-hover:text-theme-accent transition-colors">
                 Conseiller stratégique en performance financière et IA responsable
               </h4>
               <div class="text-xs text-theme-muted font-medium">
@@ -1468,7 +1504,7 @@
             <div class="relative group">
               <span class="absolute -left-[31px] top-1.5 w-3 h-3 rounded-full border-2 border-theme" style="background: var(--accent);"></span>
               <div class="text-xs font-mono text-theme-accent font-semibold">Mars 2024 — Décembre 2025</div>
-              <h4 class="font-title font-bold text-base text-white group-hover:text-theme-accent transition-colors">
+              <h4 class="font-title font-bold text-base text-theme group-hover:text-theme-accent transition-colors">
                 Conseiller principal, gouvernance financière et performance institutionnelle
               </h4>
               <div class="text-xs text-theme-muted font-medium">
@@ -1483,7 +1519,7 @@
             <div class="relative group">
               <span class="absolute -left-[31px] top-1.5 w-3 h-3 rounded-full border-2 border-theme" style="background: var(--accent);"></span>
               <div class="text-xs font-mono text-theme-accent font-semibold">Avril 2023 — Avril 2024</div>
-              <h4 class="font-title font-bold text-base text-white group-hover:text-theme-accent transition-colors">
+              <h4 class="font-title font-bold text-base text-theme group-hover:text-theme-accent transition-colors">
                 Conseiller principal en performance financière et intelligence d'affaires
               </h4>
               <div class="text-xs text-theme-muted font-medium">
@@ -1498,7 +1534,7 @@
             <div class="relative group">
               <span class="absolute -left-[31px] top-1.5 w-3 h-3 rounded-full border-2 border-theme" style="background: var(--accent);"></span>
               <div class="text-xs font-mono text-theme-accent font-semibold">Septembre 2020 — Avril 2023</div>
-              <h4 class="font-title font-bold text-base text-white group-hover:text-theme-accent transition-colors">
+              <h4 class="font-title font-bold text-base text-theme group-hover:text-theme-accent transition-colors">
                 Inspecteur général (Deux mandats par décret présidentiel)
               </h4>
               <div class="text-xs text-theme-muted font-medium">
@@ -1513,7 +1549,7 @@
             <div class="relative group">
               <span class="absolute -left-[31px] top-1.5 w-3 h-3 rounded-full border-2 border-theme" style="background: var(--accent);"></span>
               <div class="text-xs font-mono text-theme-accent font-semibold">Janvier 2018 — Octobre 2020</div>
-              <h4 class="font-title font-bold text-base text-white group-hover:text-theme-accent transition-colors">
+              <h4 class="font-title font-bold text-base text-theme group-hover:text-theme-accent transition-colors">
                 Contrôleur financier
               </h4>
               <div class="text-xs text-theme-muted font-medium">
@@ -1528,7 +1564,7 @@
             <div class="relative group">
               <span class="absolute -left-[31px] top-1.5 w-3 h-3 rounded-full border-2 border-theme" style="background: var(--accent);"></span>
               <div class="text-xs font-mono text-theme-accent font-semibold">Février 2012 — Décembre 2018</div>
-              <h4 class="font-title font-bold text-base text-white group-hover:text-theme-accent transition-colors">
+              <h4 class="font-title font-bold text-base text-theme group-hover:text-theme-accent transition-colors">
                 Conseiller en analyse et performance financière
               </h4>
               <div class="text-xs text-theme-muted font-medium">
@@ -1543,7 +1579,7 @@
             <div class="relative group">
               <span class="absolute -left-[31px] top-1.5 w-3 h-3 rounded-full border-2 border-theme" style="background: var(--accent);"></span>
               <div class="text-xs font-mono text-theme-accent font-semibold">2005 — 2012</div>
-              <h4 class="font-title font-bold text-base text-white group-hover:text-theme-accent transition-colors">
+              <h4 class="font-title font-bold text-base text-theme group-hover:text-theme-accent transition-colors">
                 Analyste financier
               </h4>
               <div class="text-xs text-theme-muted font-medium">
@@ -1556,7 +1592,7 @@
 
         <!-- Formations Académiques & Diplômes (Right 6 cols) -->
         <div class="lg:col-span-6 space-y-6">
-          <h3 class="font-title font-bold text-xl text-white flex items-center gap-2">
+          <h3 class="font-title font-bold text-xl text-theme flex items-center gap-2">
             <i data-lucide="graduation-cap" class="w-5 h-5 text-theme-accent"></i>
             <span>Formations Académiques & Diplômes</span>
           </h3>
@@ -1569,11 +1605,11 @@
                 <span class="text-xs font-mono text-theme-accent font-bold uppercase">Intelligence Artificielle en Affaires</span>
                 <span class="text-[10px] font-mono px-2 py-0.5 rounded-full card-theme text-theme-accent">Diplômé</span>
               </div>
-              <h4 class="font-title font-bold text-base text-white">
+              <h4 class="font-title font-bold text-base text-theme">
                 DESS en intelligence artificielle appliquée à la gestion des affaires
               </h4>
               <div class="text-xs text-theme-muted">Université du Québec à Rimouski (UQAR, Campus de Lévis)</div>
-              <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+              <p class="text-xs text-theme-soft mt-1 leading-relaxed">
                 Activité intégrative de mise en pratique : IA-Pilot, dispositif intelligent de gestion des projets d'IA (DESS en IA appliquée à la gestion des affaires, UQAR, ADM 622-24, 2026) ; gouvernance et gestion de projets IA (ADM 60324) ; IA pour la transformation numérique (ADM 62124).
               </p>
             </div>
@@ -1584,7 +1620,7 @@
                 <span class="text-xs font-mono text-theme-accent font-bold uppercase">Génie IA & Algorithmes</span>
                 <span class="text-xs font-mono text-theme-muted">LEA.C0</span>
               </div>
-              <h4 class="font-title font-bold text-base text-white">
+              <h4 class="font-title font-bold text-base text-theme">
                 Spécialisation de Solutions en Intelligence Artificielle (IA)
               </h4>
               <div class="text-xs text-theme-muted">Cégep de Sainte-Foy · Québec</div>
@@ -1596,7 +1632,7 @@
                 <span class="text-xs font-mono text-theme-accent font-bold uppercase">Big Data & Décisionnel</span>
                 <span class="text-xs font-mono text-theme-muted">2023 · LEA.C0</span>
               </div>
-              <h4 class="font-title font-bold text-base text-white">
+              <h4 class="font-title font-bold text-base text-theme">
                 Spécialisation en Big Data et Intelligence d'Affaires (Big Data & BI)
               </h4>
               <div class="text-xs text-theme-muted">Cégep de Sainte-Foy · Québec</div>
@@ -1608,7 +1644,7 @@
                 <span class="text-xs font-mono text-theme-accent font-bold uppercase">Finance Corporative</span>
                 <span class="text-xs font-mono text-theme-muted">2012</span>
               </div>
-              <h4 class="font-title font-bold text-base text-white">
+              <h4 class="font-title font-bold text-base text-theme">
                 Certification universitaire en finances
               </h4>
               <div class="text-xs text-theme-muted">HEC Montréal · Canada</div>
@@ -1620,7 +1656,7 @@
                 <span class="text-xs font-mono text-theme-accent font-bold uppercase">Sciences Économiques</span>
                 <span class="text-xs font-mono text-theme-muted">2010</span>
               </div>
-              <h4 class="font-title font-bold text-base text-white">
+              <h4 class="font-title font-bold text-base text-theme">
                 Maîtrise en sciences économiques
               </h4>
               <div class="text-xs text-theme-muted">Université de Caen · France</div>
@@ -1632,7 +1668,7 @@
                 <span class="text-xs font-mono text-theme-accent font-bold uppercase">Économie Appliquée</span>
                 <span class="text-xs font-mono text-theme-muted">2008</span>
               </div>
-              <h4 class="font-title font-bold text-base text-white">
+              <h4 class="font-title font-bold text-base text-theme">
                 Licence en économies appliquées
               </h4>
               <div class="text-xs text-theme-muted">Université de Caen · France</div>
@@ -1644,7 +1680,7 @@
                 <span class="text-xs font-mono text-theme-accent font-bold uppercase">Informatique & Statistiques</span>
                 <span class="text-xs font-mono text-theme-muted">2006</span>
               </div>
-              <h4 class="font-title font-bold text-base text-white">
+              <h4 class="font-title font-bold text-base text-theme">
                 Licence en Méthodes Informatiques et Statistiques Appliquées pour l'Entreprise (MISAE)
               </h4>
               <div class="text-xs text-theme-muted">Université Gamal Abdel Nasser de Conakry - UGANC · Guinée</div>
@@ -1656,7 +1692,7 @@
                 <span class="text-xs font-mono text-theme-accent font-bold uppercase">Mathématiques, Informatique & Économie</span>
                 <span class="text-xs font-mono text-theme-muted">2005</span>
               </div>
-              <h4 class="font-title font-bold text-base text-white">
+              <h4 class="font-title font-bold text-base text-theme">
                 DEUG en Mathématiques, Informatique et Économie (MIE)
               </h4>
               <div class="text-xs text-theme-muted">Université Gamal Abdel Nasser de Conakry - UGANC · Guinée</div>
@@ -1673,7 +1709,7 @@
   <!-- ========================================================
        SECTION 7 : CONTACT & COORDONNÉES DIRECTES
        ======================================================== -->
-  <section id="contact" class="relative py-20 border-t border-theme/30 overflow-hidden">
+  <section id="contact" class="relative py-14 sm:py-20 border-t border-theme/30 overflow-x-clip">
     <!-- Watermark text -->
     <div class="watermark-text absolute top-10 right-10 select-none">
       CONTACT
@@ -1684,7 +1720,7 @@
       <!-- En-tête -->
       <div class="max-w-3xl space-y-3">
         <div class="kicker-tag">// 07 · INITIER UNE COLLABORATION</div>
-        <h2 class="text-3xl sm:text-4xl font-black font-title">
+        <h2 class="text-2xl sm:text-3xl lg:text-4xl font-black font-title">
           Collaborons pour transformer vos défis en succès mesurables
         </h2>
         <p class="text-sm sm:text-base text-theme-muted">
@@ -1695,70 +1731,70 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         
         <!-- Coordonnées Directes (Left 5 cols) -->
-        <div class="lg:col-span-5 space-y-4">
+        <div class="lg:col-span-5 space-y-4 min-w-0">
           
           <!-- Courriel -->
-          <div class="card-theme p-5 rounded-3xl border border-theme flex items-center justify-between">
-            <div class="flex items-center gap-3.5">
-              <div class="w-11 h-11 rounded-2xl flex items-center justify-center bg-blue-500/10 text-blue-400 border border-blue-500/30">
+          <div class="card-theme p-4 sm:p-5 rounded-2xl sm:rounded-3xl border border-theme flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3.5 min-w-0 flex-1">
+              <div class="w-11 h-11 rounded-2xl flex items-center justify-center bg-blue-500/10 text-blue-400 border border-blue-500/30 shrink-0">
                 <i data-lucide="mail" class="w-5 h-5"></i>
               </div>
-              <div>
+              <div class="min-w-0 flex-1">
                 <div class="text-[11px] font-mono text-theme-muted uppercase">Courriel Direct</div>
-                <a href="mailto:bahsouleymanea@gmail.com" class="text-sm font-mono font-bold text-white hover:text-theme-accent transition-colors">
+                <a href="mailto:bahsouleymanea@gmail.com" class="block text-xs sm:text-sm font-mono font-bold text-theme hover:text-theme-accent transition-colors break-all sm:break-normal">
                   bahsouleymanea@gmail.com
                 </a>
               </div>
             </div>
-            <button onclick="copyEmail()" class="p-2.5 rounded-xl card-theme border border-theme hover:border-theme-hover text-theme-muted hover:text-white transition-all" title="Copier le courriel">
+            <button onclick="copyEmail()" class="p-2.5 rounded-xl card-theme border border-theme hover:border-theme-hover text-theme-muted hover:text-theme transition-all shrink-0" title="Copier le courriel">
               <i data-lucide="copy" class="w-4 h-4"></i>
             </button>
           </div>
 
           <!-- Téléphone & WhatsApp -->
-          <div class="card-theme p-5 rounded-3xl border border-theme flex items-center justify-between">
-            <div class="flex items-center gap-3.5">
-              <div class="w-11 h-11 rounded-2xl flex items-center justify-center bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+          <div class="card-theme p-4 sm:p-5 rounded-2xl sm:rounded-3xl border border-theme flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3.5 min-w-0 flex-1">
+              <div class="w-11 h-11 rounded-2xl flex items-center justify-center bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 shrink-0">
                 <i data-lucide="phone-call" class="w-5 h-5"></i>
               </div>
-              <div>
+              <div class="min-w-0 flex-1">
                 <div class="text-[11px] font-mono text-theme-muted uppercase">Téléphone & WhatsApp</div>
-                <a href="https://wa.me/15142501160" target="_blank" rel="noopener noreferrer" class="text-sm font-mono font-bold text-white hover:text-theme-accent transition-colors">
-                  +1 (514) 250-1160
+                <a href="https://wa.me/224623363680" target="_blank" rel="noopener noreferrer" class="block text-xs sm:text-sm font-mono font-bold text-theme hover:text-theme-accent transition-colors">
+                  +224623363680 · +1 (514) 250-1160
                 </a>
               </div>
             </div>
-            <a href="https://wa.me/15142501160" target="_blank" rel="noopener noreferrer" class="p-2.5 rounded-xl card-theme border border-theme hover:border-theme-hover text-theme-muted hover:text-emerald-400 transition-all" title="Ouvrir WhatsApp">
+            <a href="https://wa.me/224623363680" target="_blank" rel="noopener noreferrer" class="p-2.5 rounded-xl card-theme border border-theme hover:border-theme-hover text-theme-muted hover:text-emerald-400 transition-all shrink-0" title="Ouvrir WhatsApp">
               <i data-lucide="message-square" class="w-4 h-4"></i>
             </a>
           </div>
 
           <!-- LinkedIn -->
-          <div class="card-theme p-5 rounded-3xl border border-theme flex items-center justify-between">
-            <div class="flex items-center gap-3.5">
-              <div class="w-11 h-11 rounded-2xl flex items-center justify-center bg-sky-500/10 text-sky-400 border border-sky-500/30">
+          <div class="card-theme p-4 sm:p-5 rounded-2xl sm:rounded-3xl border border-theme flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3.5 min-w-0 flex-1">
+              <div class="w-11 h-11 rounded-2xl flex items-center justify-center bg-sky-500/10 text-sky-400 border border-sky-500/30 shrink-0">
                 <i data-lucide="linkedin" class="w-5 h-5"></i>
               </div>
-              <div>
+              <div class="min-w-0 flex-1">
                 <div class="text-[11px] font-mono text-theme-muted uppercase">Réseau Professionnel</div>
-                <a href="https://www.linkedin.com/in/souleymane-bah" target="_blank" rel="noopener noreferrer" class="text-sm font-mono font-bold text-white hover:text-theme-accent transition-colors">
+                <a href="https://www.linkedin.com/in/souleymane-bah" target="_blank" rel="noopener noreferrer" class="block text-xs sm:text-sm font-mono font-bold text-theme hover:text-theme-accent transition-colors truncate">
                   linkedin.com/in/souleymane-bah
                 </a>
               </div>
             </div>
-            <a href="https://www.linkedin.com/in/souleymane-bah" target="_blank" rel="noopener noreferrer" class="p-2.5 rounded-xl card-theme border border-theme hover:border-theme-hover text-theme-muted hover:text-white transition-all">
+            <a href="https://www.linkedin.com/in/souleymane-bah" target="_blank" rel="noopener noreferrer" class="p-2.5 rounded-xl card-theme border border-theme hover:border-theme-hover text-theme-muted hover:text-theme transition-all shrink-0" aria-label="Ouvrir LinkedIn">
               <i data-lucide="external-link" class="w-4 h-4"></i>
             </a>
           </div>
 
           <!-- Localisation -->
-          <div class="card-theme p-5 rounded-3xl border border-theme flex items-center gap-3.5">
-            <div class="w-11 h-11 rounded-2xl flex items-center justify-center bg-amber-500/10 text-amber-400 border border-amber-500/30">
+          <div class="card-theme p-4 sm:p-5 rounded-2xl sm:rounded-3xl border border-theme flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-2xl flex items-center justify-center bg-amber-500/10 text-amber-400 border border-amber-500/30 shrink-0">
               <i data-lucide="map-pin" class="w-5 h-5"></i>
             </div>
-            <div>
+            <div class="min-w-0">
               <div class="text-[11px] font-mono text-theme-muted uppercase">Bureaux & Déploiement</div>
-              <div class="text-xs font-mono font-bold text-white">Conakry, Guinée & Montréal, Canada</div>
+              <div class="text-xs font-mono font-bold text-theme">Conakry, Guinée & Montréal, Canada</div>
             </div>
           </div>
 
@@ -1766,23 +1802,23 @@
 
         <!-- Formulaire de Contact Direct (Right 7 cols) -->
         <div class="lg:col-span-7">
-          <form onsubmit="handleFormSubmit(event)" class="card-theme p-8 rounded-3xl border border-theme space-y-5 shadow-2xl">
-            <h3 class="font-title font-bold text-lg text-white">Transmettre un message direct</h3>
+          <form onsubmit="handleFormSubmit(event)" class="card-theme p-5 sm:p-8 rounded-2xl sm:rounded-3xl border border-theme space-y-5 shadow-2xl">
+            <h3 class="font-title font-bold text-lg text-theme">Transmettre un message direct</h3>
             
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div class="space-y-1.5">
                 <label for="form-name" class="text-xs font-mono text-theme-muted">Votre Nom & Organisation</label>
-                <input id="form-name" type="text" required placeholder="Ex : Dr. Diallo, Direction Générale" class="w-full px-4 py-3 rounded-2xl bg-theme-muted/40 border border-theme text-xs font-mono text-white focus:outline-none focus:border-theme-hover">
+                <input id="form-name" type="text" required placeholder="Ex : Dr. Diallo, Direction Générale" class="w-full px-4 py-3 rounded-2xl bg-theme-muted/40 border border-theme text-xs font-mono text-theme focus:outline-none focus:border-theme-hover">
               </div>
               <div class="space-y-1.5">
                 <label for="form-email" class="text-xs font-mono text-theme-muted">Votre Adresse Courriel</label>
-                <input id="form-email" type="email" required placeholder="nom@organisation.org" class="w-full px-4 py-3 rounded-2xl bg-theme-muted/40 border border-theme text-xs font-mono text-white focus:outline-none focus:border-theme-hover">
+                <input id="form-email" type="email" required placeholder="nom@organisation.org" class="w-full px-4 py-3 rounded-2xl bg-theme-muted/40 border border-theme text-xs font-mono text-theme focus:outline-none focus:border-theme-hover">
               </div>
             </div>
 
             <div class="space-y-1.5">
               <label for="form-message" class="text-xs font-mono text-theme-muted">Nature du mandat ou objet de l'échange</label>
-              <textarea id="form-message" rows="4" required placeholder="Décrivez succinctement les enjeux, le contexte institutionnel ou les objectifs recherchés..." class="w-full px-4 py-3 rounded-2xl bg-theme-muted/40 border border-theme text-xs font-mono text-white focus:outline-none focus:border-theme-hover resize-none"></textarea>
+              <textarea id="form-message" rows="4" required placeholder="Décrivez succinctement les enjeux, le contexte institutionnel ou les objectifs recherchés..." class="w-full px-4 py-3 rounded-2xl bg-theme-muted/40 border border-theme text-xs font-mono text-theme focus:outline-none focus:border-theme-hover resize-none"></textarea>
             </div>
 
             <button type="submit" class="w-full py-3.5 rounded-2xl font-mono text-xs font-bold transition-all shadow-xl flex items-center justify-center gap-2 hover:scale-[1.01]" style="background: var(--accent); color: var(--bg);">
@@ -1800,7 +1836,7 @@
   <!-- ========================================================
        FOOTER
        ======================================================== -->
-  <footer class="no-print py-12 border-t border-theme/40 bg-theme-surface/60 text-xs font-mono text-theme-muted">
+  <footer class="no-print pt-10 pb-24 md:py-12 border-t border-theme/40 bg-theme-surface/60 text-xs font-mono text-theme-muted">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
       <div class="flex items-center gap-3">
         <div class="w-7 h-7 rounded-lg overflow-hidden border border-theme">
@@ -1821,10 +1857,39 @@
   </footer>
 
   <!-- ========================================================
+       DOCK EXÉCUTIF ADAPTATIF MOBILE (SMARTPHONE UNIQUEMENT)
+       ======================================================== -->
+  <nav id="mobile-dock" aria-label="Accès rapide mobile" class="no-print md:hidden fixed bottom-3 left-3 right-3 z-40 rounded-2xl border border-theme shadow-2xl backdrop-blur-xl pb-safe" style="background-color: color-mix(in srgb, var(--surface) 92%, transparent);">
+    <div class="grid grid-cols-4 gap-1 p-1.5 text-[10px] font-mono font-bold">
+      <a href="#profil" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-theme-muted hover:text-theme-accent transition-colors">
+        <i data-lucide="user-check" class="w-4 h-4 mb-0.5 text-theme-accent"></i>
+        <span>Profil</span>
+      </a>
+      <a href="#projets" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-theme-muted hover:text-theme-accent transition-colors">
+        <i data-lucide="layers" class="w-4 h-4 mb-0.5 text-theme-accent"></i>
+        <span>Projets</span>
+      </a>
+      <button onclick="openCvModal()" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-theme-muted hover:text-theme-accent transition-colors">
+        <i data-lucide="file-text" class="w-4 h-4 mb-0.5 text-theme-accent"></i>
+        <span>CV A4</span>
+      </button>
+      <a href="https://wa.me/224623363680" target="_blank" rel="noopener noreferrer" class="flex flex-col items-center justify-center py-1.5 rounded-xl shadow-sm transition-transform active:scale-95" style="background: var(--accent); color: var(--bg);">
+        <i data-lucide="message-circle" class="w-4 h-4 mb-0.5"></i>
+        <span>WhatsApp</span>
+      </a>
+    </div>
+  </nav>
+
+  <!-- Bouton retour en haut (Ordinateur / Tablette) -->
+  <button id="back-to-top" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" aria-label="Retour en haut de page" class="no-print hidden md:flex fixed bottom-6 right-6 z-30 w-11 h-11 rounded-2xl card-theme border border-theme items-center justify-center shadow-xl opacity-0 pointer-events-none transition-all duration-300 hover:scale-105 text-theme-accent">
+    <i data-lucide="arrow-up" class="w-5 h-5"></i>
+  </button>
+
+  <!-- ========================================================
        MODAL 1 : CV RECRUTEUR FORMAT A4 & IMPRESSION PARFAITE
        ======================================================== -->
-  <div id="cv-modal" class="hidden fixed inset-0 z-[100] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
-    <div class="relative w-full max-w-4xl bg-white text-slate-900 rounded-[2rem] p-8 sm:p-12 shadow-2xl my-8">
+  <div id="cv-modal" onclick="if(event.target===this) closeCvModal()" class="hidden fixed inset-0 z-[100] bg-black/80 backdrop-blur-md flex items-start sm:items-center justify-center p-2 sm:p-6 overflow-y-auto">
+    <div class="relative w-full max-w-4xl bg-white text-slate-900 rounded-2xl sm:rounded-[2rem] p-5 sm:p-10 lg:p-12 shadow-2xl my-3 sm:my-8">
       
       <!-- Actions Bar Modal -->
       <div class="flex items-center justify-between border-b pb-4 mb-6 no-print">
@@ -1857,7 +1922,7 @@
               Conakry (Guinée) & Montréal (Canada) • bahsouleymanea@gmail.com • +1 514 250 1160
             </p>
           </div>
-          <div class="text-right text-xs font-mono text-slate-600">
+          <div class="text-left sm:text-right text-xs font-mono text-slate-600">
             <p class="font-bold text-slate-900">15+ Ans d'Expérience Exécutive</p>
             <p>Ancien Inspecteur Général d'État (2 Mandats)</p>
             <p class="text-indigo-600 font-semibold">https://soulbah1210.github.io/</p>
@@ -1875,7 +1940,7 @@
         <!-- Compétences & Technologies Clés -->
         <div class="space-y-1.5">
           <h2 class="text-xs font-mono font-bold uppercase tracking-wider text-indigo-800 border-b pb-1">Arsenal Stratégique & Compétences Clés</h2>
-          <div class="grid grid-cols-2 gap-2 text-xs text-slate-700">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-2 text-xs text-slate-700">
             <div><strong>Direction & PMO :</strong> Gestion Axée sur les Résultats (GAR), Stage-Gate, Arbitrages Ministériels</div>
             <div><strong>Gouvernance & Risques :</strong> Audit d'État, Contrôle Interne, Matrice des Risques, Normes ISO 42001</div>
             <div><strong>Décisionnel & BI :</strong> Microsoft Fabric, Power BI, DAX Avancé, RLS Dynamique, OneLake</div>
@@ -1941,7 +2006,7 @@
         <!-- Formation Académique -->
         <div class="space-y-2">
           <h2 class="text-xs font-mono font-bold uppercase tracking-wider text-indigo-800 border-b pb-1">Formation Académique & Diplômes d'Élite</h2>
-          <div class="grid grid-cols-2 gap-2 text-xs text-slate-700">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-2 text-xs text-slate-700">
             <div>• <strong>DESS en IA appliquée aux affaires :</strong> UQAR (Campus de Lévis, Canada)</div>
             <div>• <strong>Spécialisations en Big Data / BI & en IA :</strong> Cégep de Sainte-Foy (Québec)</div>
             <div>• <strong>Maîtrise & Licence en Sciences Économiques :</strong> Université de Caen (France)</div>
@@ -1959,16 +2024,16 @@
   <!-- ========================================================
        MODAL 2 : DÉTAIL DYNAMIQUE DES PROJETS
        ======================================================== -->
-  <div id="project-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
-    <div class="card-theme max-w-2xl w-full rounded-3xl p-6 sm:p-8 space-y-6 relative border border-theme shadow-2xl my-8">
+  <div id="project-modal" onclick="if(event.target===this) closeProjectModal()" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
+    <div class="card-theme max-w-2xl w-full rounded-t-3xl sm:rounded-3xl p-5 sm:p-8 space-y-5 sm:space-y-6 relative border border-theme shadow-2xl my-0 sm:my-8 max-h-[90vh] overflow-y-auto">
       
-      <button onclick="closeProjectModal()" class="absolute top-5 right-5 p-2 rounded-xl text-theme-muted hover:text-white card-theme border border-theme">
+      <button onclick="closeProjectModal()" class="absolute top-5 right-5 p-2 rounded-xl text-theme-muted hover:text-theme card-theme border border-theme">
         <i data-lucide="x" class="w-5 h-5"></i>
       </button>
 
       <div class="space-y-2 pr-10">
         <span id="modal-tag" class="text-xs font-mono px-3 py-1 rounded-full bg-theme-muted/50 text-theme-accent font-bold"></span>
-        <h3 id="modal-title" class="font-title font-bold text-xl sm:text-2xl text-white"></h3>
+        <h3 id="modal-title" class="font-title font-bold text-xl sm:text-2xl text-theme"></h3>
       </div>
 
       <div class="space-y-2">
@@ -1978,7 +2043,7 @@
 
       <div class="space-y-2">
         <div class="text-xs font-mono text-theme-muted uppercase tracking-wider">Résultats & Valeur Métier Livrée</div>
-        <ul id="modal-impacts" class="space-y-1.5 text-xs text-slate-200"></ul>
+        <ul id="modal-impacts" class="space-y-1.5 text-xs text-theme-soft"></ul>
       </div>
 
       <div class="space-y-2 pt-2 border-t border-theme/30">
@@ -1992,17 +2057,17 @@
   <!-- ========================================================
        MODAL 3 : PILE TECHNOLOGIQUE & CAS D'USAGE
        ======================================================== -->
-  <div id="tech-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
-    <div class="card-theme max-w-xl w-full rounded-3xl p-6 sm:p-8 space-y-6 relative border border-theme shadow-2xl my-8">
+  <div id="tech-modal" onclick="if(event.target===this) closeTechModal()" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
+    <div class="card-theme max-w-xl w-full rounded-t-3xl sm:rounded-3xl p-5 sm:p-8 space-y-5 sm:space-y-6 relative border border-theme shadow-2xl my-0 sm:my-8 max-h-[90vh] overflow-y-auto">
       
-      <button onclick="closeTechModal()" class="absolute top-5 right-5 p-2 rounded-xl text-theme-muted hover:text-white card-theme border border-theme">
+      <button onclick="closeTechModal()" class="absolute top-5 right-5 p-2 rounded-xl text-theme-muted hover:text-theme card-theme border border-theme">
         <i data-lucide="x" class="w-5 h-5"></i>
       </button>
 
       <div class="flex items-center gap-3.5 pr-10">
         <div id="tech-modal-icon-container" class="w-12 h-12 rounded-2xl flex items-center justify-center card-theme border border-theme shrink-0"></div>
         <div>
-          <h3 id="tech-modal-title" class="font-title font-bold text-xl text-white"></h3>
+          <h3 id="tech-modal-title" class="font-title font-bold text-xl text-theme"></h3>
           <span id="tech-modal-badge" class="text-xs font-mono text-theme-accent font-semibold"></span>
         </div>
       </div>
@@ -2014,7 +2079,7 @@
 
       <div class="space-y-1.5">
         <div class="text-xs font-mono text-theme-muted uppercase tracking-wider">Compétences de Pointe</div>
-        <ul id="tech-modal-skills" class="space-y-1.5 text-xs text-slate-200"></ul>
+        <ul id="tech-modal-skills" class="space-y-1.5 text-xs text-theme-soft"></ul>
       </div>
 
       <div class="space-y-1.5 pt-2 border-t border-theme/30">
@@ -2501,6 +2566,7 @@
         closeCvModal();
         closeProjectModal();
         closeTechModal();
+        closeMobileMenu();
       }
     });
 
@@ -2539,13 +2605,62 @@
       showToast('Ouverture de votre messagerie...');
     }
 
-    // 13. MENU MOBILE
+    // 13. MENU MOBILE ADAPTATIF
     const mobileToggle = document.getElementById('mobile-toggle');
     const mobileMenu = document.getElementById('mobile-menu');
-    if (mobileToggle) {
-      mobileToggle.addEventListener('click', () => {
+    function closeMobileMenu() {
+      if (mobileMenu && !mobileMenu.classList.contains('hidden')) {
+        mobileMenu.classList.add('hidden');
+        document.body.style.overflow = 'auto';
+      }
+    }
+    if (mobileToggle && mobileMenu) {
+      mobileToggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const willOpen = mobileMenu.classList.contains('hidden');
         mobileMenu.classList.toggle('hidden');
+        document.body.style.overflow = willOpen ? 'hidden' : 'auto';
       });
+    }
+
+    // 14. PROGRESSION DE LECTURE, BOUTON HAUT DE PAGE & SCROLLSPY NAVIGATION
+    const scrollProgress = document.getElementById('scroll-progress');
+    const backToTopBtn = document.getElementById('back-to-top');
+    window.addEventListener('scroll', () => {
+      const scrollTop = window.scrollY || document.documentElement.scrollTop;
+      const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      if (scrollProgress && docHeight > 0) {
+        scrollProgress.style.width = Math.min(100, (scrollTop / docHeight) * 100) + '%';
+      }
+      if (backToTopBtn) {
+        if (scrollTop > 480) {
+          backToTopBtn.classList.remove('opacity-0', 'pointer-events-none');
+          backToTopBtn.classList.add('opacity-100');
+        } else {
+          backToTopBtn.classList.add('opacity-0', 'pointer-events-none');
+          backToTopBtn.classList.remove('opacity-100');
+        }
+      }
+    }, { passive: true });
+
+    const navLinks = document.querySelectorAll('.nav-link');
+    const observedSections = document.querySelectorAll('section[id]');
+    if (navLinks.length && observedSections.length) {
+      const navObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            const id = entry.target.getAttribute('id');
+            navLinks.forEach(link => {
+              if (link.getAttribute('data-section') === id) {
+                link.classList.add('nav-link-active');
+              } else {
+                link.classList.remove('nav-link-active');
+              }
+            });
+          }
+        });
+      }, { rootMargin: '-35% 0px -55% 0px' });
+      observedSections.forEach(sec => navObserver.observe(sec));
     }
   </script>
 </body>
